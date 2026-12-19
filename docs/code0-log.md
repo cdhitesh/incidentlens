@@ -18,6 +18,9 @@ could change.
 - The next day, its status report listed its own parallel files as "completed" and said the
   controllers and the health/ready endpoints were "missing". They already existed in `server/src`.
 
+**How it helped:** It generated a full Express structure from one prompt. Its mistakes taught me
+to give Code0 exact file limits, which made the next two tasks go well.
+
 **What I verified:** `npm test` failed with "Missing script: test" and `npm run lint` showed 12
 errors, all in Code0's files. I compared its status report with the real folders.
 
@@ -37,6 +40,9 @@ routes) and `relatedDeployments` in the incident detail.
 **What Code0 did:** It followed the folder pattern and created the model and validators,
 registered the router in `app.js`, and added `relatedDeployments` to `getIncidentById`. It ended
 with: "All changes follow the established pattern ... No new libraries were added."
+
+**How it helped:** After reading PROJECT_RULES.md, it followed the existing routes → controllers →
+services → models pattern and wired the new feature into the incident detail.
 
 **What went wrong:** I had also asked Claude to build the same step, and both worked on the same
 files at the same time. Claude's model and validator files replaced Code0's first versions. Code0's
@@ -59,6 +65,9 @@ the summary missed. Also: only one AI tool edits the code at a time.
 
 **Task:** Prompt 2: review the riskiest files (grouping, status changes, AI analysis, error
 handler) and list real problems. No edits allowed.
+
+**How it helped:** It found a real bug that 64 tests had missed: an accepted analysis could be
+silently replaced. It also made me check two claims I would otherwise have taken on trust.
 
 **What Code0 found, and what I verified for each finding:**
 

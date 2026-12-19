@@ -30,6 +30,22 @@ Built with MongoDB, Express, React and Node.js (MERN).
   alert" and "Add deployment" forms. Every page has loading, empty and error states, and the
   layout works on phones.
 
+## User workflow
+
+1. **An alert arrives.** A monitoring tool (or "Send test alert") posts it to `POST /api/alerts`.
+   It joins the open incident for the same service and type, or opens a new one.
+2. **The engineer sees it.** The dashboard shows unresolved incidents by severity. The incident
+   list can be filtered by status, severity and service.
+3. **The engineer investigates.** On the incident page they click "Start investigating", read
+   the timeline and alerts, see deployments of that service from the hour before, and add notes.
+4. **The app suggests a cause.** "Suggest root cause" returns a cause with evidence (real
+   alert, deployment or note IDs) and next steps. The engineer accepts or rejects it.
+5. **The engineer resolves it.** "Mark resolved" closes the incident. The dashboard averages
+   update, and a new alert for the same problem opens a fresh incident.
+
+Deployments are recorded on the Deployments page (or by a CI pipeline through
+`POST /api/deployments`), so they can be linked to incidents.
+
 ## Tech stack
 
 | Part | Technology |
@@ -172,16 +188,26 @@ the frontend.
 
 ## How I used AI tools
 
-- **Code0** (the required VS Code extension): three activities, each with what I checked
-  myself. Full details are in [docs/code0-log.md](docs/code0-log.md) and the prompts are in
-  [docs/code0-prompts.md](docs/code0-prompts.md). Short version: Code0's first attempt built a
-  parallel app and overwrote `package.json`, which I caught with lint and tests and reverted.
-  Its Deployments code worked after I fixed a duplicate route and an unused import that its own
-  summary missed. Its read-only review found 4 issues: 1 real (fixed), 1 partly real (documented),
-  and 2 that I proved wrong with an experiment and by checking the code.
-- **Claude (Anthropic)** helped me plan the project, write most of the code and tests, and
-  draft this README and the Code0 prompts. I reviewed the code, ran lint and tests after every
-  step, and I can explain each part.
+### Code0: 3 development tasks
+
+I used the Code0 VS Code extension for three tasks. Full details are in
+[docs/code0-log.md](docs/code0-log.md), and the exact prompts are in
+[docs/code0-prompts.md](docs/code0-prompts.md).
+
+| # | Task (type) | How Code0 helped | What I verified myself | Outcome |
+|---|---|---|---|---|
+| 1 | Backend setup (API creation) | Generated a full Express structure (models, routes, services) from one prompt, and showed me what happens when a prompt has no file limits | `npm test` failed ("Missing script: test") and lint showed 12 errors: it had built a second app outside `server/src` and overwritten `package.json` | Rejected its plan and restored the project. Every later prompt names the exact files it may touch |
+| 2 | Deployments feature (API creation, database integration) | Wrote the route registration and added `relatedDeployments` to the incident detail, following my folder pattern | Lint found an unused import, and `app.js` registered the route twice. I added tests for the 60-minute window edge, case-insensitive service names and future dates | Fixed both issues. The feature works and is covered by tests |
+| 3 | Review and bug hunt (debugging) | Read the riskiest files and listed 4 possible problems | Checked each one: read the code, searched every error call, and ran a timeout experiment on Node 26 | 1 real bug fixed with 2 new tests (an accepted analysis could be overwritten), 1 limitation documented, 2 claims disproved |
+
+What I learned: Code0 is fast at code that follows an existing pattern, but its summaries of its
+own work were not always true. Lint and tests found what its summary missed.
+
+### Claude
+
+**Claude (Anthropic)** helped me plan the project, write most of the code and tests, and draft
+this README and the Code0 prompts. I reviewed the code, ran lint and tests after every step, and
+I can explain each part.
 
 ## Known limitations
 
